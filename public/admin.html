@@ -307,6 +307,7 @@
     <button class="nav-btn"><a href="/" target="_blank">🔗 Halaman Registrasi</a></button>
     <button class="nav-btn"><a href="/qrcode.html" target="_blank">📱 Generate QR</a></button>
     <button class="nav-btn" onclick="refreshAll()">🔄 Refresh</button>
+    <button class="nav-btn" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;" onclick="resetRegistrations()">🗑️ Reset Registrasi</button>
   </div>
 </nav>
 
@@ -479,6 +480,21 @@
   async function refreshAll() {
     await Promise.all([loadStats(), loadKelompok()]);
     showToast('✅ Data diperbarui');
+  }
+
+  async function resetRegistrations() {
+    if (!confirm('Yakin ingin mereset semua data registrasi? Semua karyawan akan menjadi belum check-in dan bisa registrasi ulang.')) {
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/reset-registrations', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mereset data');
+      await refreshAll();
+      showToast('🔄 Data registrasi berhasil direset');
+    } catch (e) {
+      showToast('⚠️ ' + e.message);
+    }
   }
 
   // ─── Render Stats ─────────────────────────────────────────────────────────────

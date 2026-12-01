@@ -240,6 +240,23 @@ app.get('/api/admin/stats', async (req, res) => {
   }
 });
 
+// ─── ADMIN: POST /api/admin/reset-registrations ──────────────────────────────
+app.post('/api/admin/reset-registrations', async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('UPDATE employees SET checked_in = FALSE, checked_in_at = NULL');
+    await client.query('DELETE FROM registrations');
+    await client.query('COMMIT');
+    res.json({ ok: true, message: 'Data registrasi berhasil direset' });
+  } catch (e) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: e.message });
+  } finally {
+    client.release();
+  }
+});
+
 // ─── Start ────────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
