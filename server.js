@@ -182,12 +182,16 @@ app.get('/api/admin/kelompok', async (req, res) => {
 // ─── ADMIN: PATCH /api/admin/employee/:id/kelompok ────────────────────────────
 app.patch('/api/admin/employee/:id/kelompok', async (req, res) => {
   const { id } = req.params;
-  const { kelompok_id } = req.body;
-  if (!kelompok_id || kelompok_id < 1 || kelompok_id > 10) {
-    return res.status(400).json({ error: 'kelompok_id harus 1-10' });
+  const kelId = parseInt(req.body.kelompok_id, 10);
+  if (!Number.isInteger(kelId) || kelId < 1) {
+    return res.status(400).json({ error: 'kelompok_id tidak valid' });
   }
   try {
-    await pool.query('UPDATE employees SET kelompok_id = $1 WHERE id = $2', [kelompok_id, id]);
+    const kelCheck = await pool.query('SELECT id FROM kelompok WHERE id = $1', [kelId]);
+    if (kelCheck.rows.length === 0) {
+      return res.status(404).json({ error: 'Kelompok tidak ditemukan' });
+    }
+    await pool.query('UPDATE employees SET kelompok_id = $1 WHERE id = $2', [kelId, id]);
     res.json({ success: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
