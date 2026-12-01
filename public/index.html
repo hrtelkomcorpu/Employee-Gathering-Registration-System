@@ -549,21 +549,29 @@
 
   // ─── Init ─────────────────────────────────────────────────────────────────────
   async function init() {
-    // Cek apakah browser HP ini sudah pernah mendaftar sebelumnya
-    const savedData = localStorage.getItem('gathering_registration');
-    if (savedData) {
-      try {
-        const parsed = JSON.parse(savedData);
-        showResult(parsed);
-        return; // Jangan load form, langsung kunci ke tampilan hasil kelompok
-      } catch (e) {
-        localStorage.removeItem('gathering_registration');
-      }
-    }
-
     try {
       const res = await fetch('/api/employees');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       allEmployees = await res.json();
+
+      // Cek apakah browser HP ini sudah pernah mendaftar dan masih berstatus checked_in di server
+      const savedData = localStorage.getItem('gathering_registration');
+      if (savedData) {
+        try {
+          const parsed = JSON.parse(savedData);
+          const empId = parsed?.employee?.id;
+          const currentEmp = allEmployees.find(e => e.id === empId);
+          if (currentEmp && currentEmp.checked_in) {
+            showResult(parsed);
+            return; // Masih terdaftar di server, kunci ke tampilan hasil kelompok
+          }
+          // Data di server sudah direset (checked_in = false), hapus cache browser
+          localStorage.removeItem('gathering_registration');
+        } catch (e) {
+          localStorage.removeItem('gathering_registration');
+        }
+      }
+
       populateUnits();
     } catch (e) {
       showToast('⚠️ Gagal memuat data. Coba refresh halaman.');
