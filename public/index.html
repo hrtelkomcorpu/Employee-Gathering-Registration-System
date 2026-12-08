@@ -521,17 +521,6 @@
         <div class="kl-name" id="res-kelompok">—</div>
       </div>
 
-      <!-- Daftar Anggota Satu Kelompok -->
-      <div class="teammates-section">
-        <div class="teammates-header">
-          <h4>👥 Anggota Satu Kelompok</h4>
-          <span class="teammates-count" id="res-team-count">0 orang</span>
-        </div>
-        <div class="teammates-list" id="res-team-list">
-          <!-- Diisi via JS -->
-        </div>
-      </div>
-
       <div class="registration-done-note">
         ✅ Registrasi Anda telah tercatat. Silakan screenshot halaman ini sebagai bukti kelompok Anda.
       </div>
@@ -783,32 +772,6 @@
     document.getElementById('res-nama').textContent    = data.employee.nama;
     document.getElementById('res-unit').textContent    = `${data.employee.unit} · ${data.employee.kota}`;
     document.getElementById('res-kelompok').textContent = data.kelompok.nama;
-
-    // Render daftar anggota kelompok
-    const teamListEl  = document.getElementById('res-team-list');
-    const teamCountEl = document.getElementById('res-team-count');
-    const teammates   = data.teammates || [];
-
-    teamCountEl.textContent = `${teammates.length} orang`;
-    teamListEl.innerHTML    = '';
-
-    teammates.forEach(tm => {
-      const isMe = tm.id === data.employee.id;
-      const initial = tm.nama.charAt(0).toUpperCase();
-
-      const item = document.createElement('div');
-      item.className = 'teammate-item' + (isMe ? ' is-me' : '');
-      item.innerHTML = `
-        <div class="teammate-left">
-          <div class="teammate-avatar">${initial}</div>
-          <div class="teammate-name">
-            ${tm.nama} ${isMe ? '<span class="teammate-you">Anda</span>' : ''}
-          </div>
-        </div>
-        <div class="teammate-unit">${tm.unit}</div>
-      `;
-      teamListEl.appendChild(item);
-    });
 
     document.getElementById('result-panel').classList.add('show');
   }
